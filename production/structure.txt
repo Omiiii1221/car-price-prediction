@@ -1,7 +1,8 @@
 project/
 │
 ├── app.py
-├── rf_model.joblib
+├── xgb_model.joblib
+|__ xgb_model.json
 ├── templates/
 │   └── index.html
 └── static/
