@@ -1,0 +1,153 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Used Car Price Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="nav-content">
+        <a href="/">AI Car Valuation</a>
+        <nav>
+          <a href="/">Home</a>
+          <a href="/predict" class="btn-small">Predict Now</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-container">
+
+      {% if model_status %}
+      <div class="alert-error">
+        {{ model_status }}
+      </div>
+      {% endif %}
+
+      {% if show_predictor %}
+      <div class="form-section">
+        <h2><span class="highlight">Estimate</span> Your Car's Price</h2>
+        <p class="section-subtitle">Please enter the required details about your vehicle below.</p>
+
+        <form method="post" action="{{ url_for('predict') }}" class="prediction-form">
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>Model Name</label>
+              <select name="model_name" required>
+                <option value="">-- select --</option>
+                {% for code, label in model_name_map.items() %}
+                  {% set sel = (user_input.get('model_name') is not none) and (user_input.get('model_name')|string == label or user_input.get('model_name')|string == code|string) %}
+                  <option value="{{ code }}" {{ 'selected' if sel else '' }}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Manufacturing Year</label>
+              <input type="number" name="manufacturing_year" value="{{ user_input.get('manufacturing_year','') }}" min="1990" max="2025" required placeholder="e.g., 2018" />
+            </div>
+
+            <div class="form-group">
+              <label>Engine Capacity (cc)</label>
+              <input type="number" name="engine_capacity" value="{{ user_input.get('engine_capacity','') }}" min="700" max="3000" required placeholder="e.g., 1498" />
+            </div>
+
+            <div class="form-group">
+              <label>Transmission</label>
+              <select name="transmission" required>
+                <option value="">-- select --</option>
+                {% for code, label in transmission_map.items() %}
+                  {% set sel = (user_input.get('transmission') is not none) and (user_input.get('transmission')|string == label or user_input.get('transmission')|string == code|string) %}
+                  <option value="{{ code }}" {{ 'selected' if sel else '' }}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>KM Driven</label>
+              <input type="number" name="km_driven" value="{{ user_input.get('km_driven','') }}" min="0" required placeholder="e.g., 45000" />
+            </div>
+
+            <div class="form-group">
+              <label>Ownership (No. of Owners)</label>
+              <input type="number" name="ownership" value="{{ user_input.get('ownership','') }}" min="1" max="10" required placeholder="e.g., 1" />
+            </div>
+
+            <div class="form-group">
+              <label>Fuel Type</label>
+              <select name="fuel_type" required>
+                <option value="">-- select --</option>
+                {% for code, label in fuel_type_map.items() %}
+                  {% set sel = (user_input.get('fuel_type') is not none) and (user_input.get('fuel_type')|string == label or user_input.get('fuel_type')|string == code|string) %}
+                  <option value="{{ code }}" {{ 'selected' if sel else '' }}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+  <label>Visible Damages (Scratches, Dents, etc.)</label>
+  <input type="number" name="imperfections" value="{{ user_input.get('imperfections','0') }}" min="0" max="50" required placeholder="e.g., 3" />
+</div>
+
+            <div class="form-group">
+              <label>Repainted Parts</label>
+              <input type="number" name="repainted_parts" value="{{ user_input.get('repainted_parts','0') }}" min="0" max="50" required placeholder="e.g., 2" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-full">Predict Price</button>
+        </form>
+
+        {% if prediction_text %}
+        <div class="result-card">
+          <h3>{{ prediction_text }}</h3>
+          <p class="disclaimer">This is an AI-estimated price. Final valuation may vary based on a physical inspection.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      {% else %}
+      <section class="hero-section">
+        <div class="hero-content">
+          <h2>Know Your Car's True Value Instantly.</h2>
+          <p>Leverage our machine learning model to get the most accurate fair market price for your used vehicle. Data-driven, fast, and reliable.</p>
+          <a href="/predict" class="btn btn-primary blink-button">Start Valuation in 30 Seconds</a>
+        </div>
+        <div class="hero-image">
+            <img src="{{ url_for('static', filename='car.png') }}" alt="Car" class="hero-image-img" />
+        </div>
+      </section>
+
+      <section class="feature-section">
+        <div class="feature-card">
+            <h3>🔬 Precision</h3>
+            <p>Trained on thousands of real-world transactions for high accuracy.</p>
+        </div>
+        <div class="feature-card">
+            <h3>⚡ Instant</h3>
+            <p>Get your estimated price in a single, quick calculation.</p>
+        </div>
+        <div class="feature-card">
+            <h3>📊 Transparent</h3>
+            <p>Uses key metrics like KM driven, age, and condition for valuation.</p>
+        </div>
+      </section>
+      {% endif %}
+    </main>
+
+   <footer class="footer">
+  <div class="footer-content">
+    <p>&copy; 2025 AI Car Valuation. All rights reserved.</p>
+    <p>Developed by <strong>Gaikwad Om</strong></p>
+    <p><a href="mailto:gaikwadom465@gmail.com">gaikwadom465@gmail.com</a> |</p>
+    <div class="social-links">
+      <a href="https://github.com/Omiiii1221" target="_blank">GitHub</a> |
+      <a href="https://www.linkedin.com/in/om-gaikwad-a70421310/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+  </body>
+</html>
